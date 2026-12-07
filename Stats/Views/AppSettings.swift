@@ -342,17 +342,21 @@ class ApplicationSettings: NSStackView {
         updateButton.bezelStyle = .rounded
         updateButton.target = self
         updateButton.action = #selector(self.updateAction)
-        // the updater checks exelban/stats; installing that would replace this fork
-        updateButton.isHidden = !AppDelegate.upstreamUpdates
         
         container.addRow(with: [iconView])
         container.addRow(with: [statsName])
         container.addRow(with: [statsVersion])
-        container.addRow(with: [updateButton])
+        // the updater checks exelban/stats; installing that would replace this fork.
+        // NSGridView shows hidden cell views, so the row is left out instead.
+        if AppDelegate.upstreamUpdates {
+            container.addRow(with: [updateButton])
+        }
         
         container.row(at: 1).height = 22
         container.row(at: 2).height = 20
-        container.row(at: 3).height = 30
+        if AppDelegate.upstreamUpdates {
+            container.row(at: 3).height = 30
+        }
         
         view.addArrangedSubview(container)
         
