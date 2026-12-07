@@ -5,7 +5,7 @@
 //  Agentic Stats: per-group CPU and memory (Claude, Codex, Orca, builds, VMs,
 //  browsers), instance counts, the heaviest processes and a 10 minute trend.
 //  Small: pressure + top groups. Medium: adds the full group table.
-//  Large: adds the per-group trend chart and the heaviest processes.
+//  Large: adds load/IO, the per-group trend chart and each group's heaviest process.
 //
 
 import SwiftUI
@@ -55,13 +55,16 @@ public struct Agents_entry: TimelineEntry {
         s.agentInstances = 7
         s.cpuLevel = 2
         s.groups = [
-            AgentsSnapshotGroup(name: "Claude", cpu: 0.21, memory: 5_400_000_000, processes: 64, instances: 5, counted: true),
-            AgentsSnapshotGroup(name: "Codex", cpu: 0.08, memory: 2_100_000_000, processes: 18, instances: 2, counted: true),
-            AgentsSnapshotGroup(name: "Orca", cpu: 0.14, memory: 6_600_000_000, processes: 30, instances: 1, counted: true),
-            AgentsSnapshotGroup(name: "Node/Build", cpu: 0.06, memory: 1_500_000_000, processes: 9, instances: 0, counted: false),
-            AgentsSnapshotGroup(name: "VM", cpu: 0.05, memory: 4_200_000_000, processes: 11, instances: 1, counted: true),
-            AgentsSnapshotGroup(name: "Browser", cpu: 0.01, memory: 800_000_000, processes: 21, instances: 1, counted: true),
-            AgentsSnapshotGroup(name: "Other", cpu: 0.07, memory: 2_600_000_000, processes: 380, instances: 0, counted: false)
+            AgentsSnapshotGroup(name: "Claude", cpu: 0.21, memory: 5_400_000_000, processes: 64, instances: 5, counted: true, heaviest: "claude", heaviestCPU: 0.06, heaviestMemory: 650_000_000),
+            AgentsSnapshotGroup(name: "Codex", cpu: 0.08, memory: 2_100_000_000, processes: 18, instances: 2, counted: true, heaviest: "codex", heaviestCPU: 0.03, heaviestMemory: 400_000_000),
+            AgentsSnapshotGroup(name: "Orca", cpu: 0.14, memory: 6_600_000_000, processes: 30, instances: 1, counted: true, heaviest: "Orca Helper",
+                                heaviestCPU: 0.09, heaviestMemory: 900_000_000),
+            AgentsSnapshotGroup(name: "Node/Build", cpu: 0.06, memory: 1_500_000_000, processes: 9, instances: 0, counted: false, heaviest: "node", heaviestCPU: 0.04, heaviestMemory: 300_000_000),
+            AgentsSnapshotGroup(name: "VM", cpu: 0.05, memory: 4_200_000_000, processes: 11, instances: 1, counted: true, heaviest: "VBoxHeadless",
+                                heaviestCPU: 0.04, heaviestMemory: 3_900_000_000),
+            AgentsSnapshotGroup(name: "Browser", cpu: 0.01, memory: 800_000_000, processes: 21, instances: 1, counted: true, heaviest: "Google Chrome Helper",
+                                heaviestCPU: 0.01, heaviestMemory: 200_000_000),
+            AgentsSnapshotGroup(name: "Other", cpu: 0.07, memory: 2_600_000_000, processes: 380, instances: 0, counted: false, heaviest: "WindowServer", heaviestCPU: 0.03, heaviestMemory: 300_000_000)
         ]
         s.top = [
             AgentsSnapshotProcess(name: "Orca Helper (Renderer)", group: "Orca", cpu: 0.09, memory: 900_000_000),
@@ -142,8 +145,29 @@ private struct GroupLine: View {
     let total: Double
     var showMemory: Bool = true
     var showCount: Bool = true
+    var showHeaviest: Bool = false
     
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            self.line
+            if self.showHeaviest, let name = self.group.heaviest, self.group.processes > 0 {
+                HStack(spacing: 4) {
+                    Text("↳ \(name)").lineLimit(1).truncationMode(.middle)
+                    Spacer(minLength: 2)
+                    Text(percent(self.group.heaviestCPU ?? 0)).monospacedDigit()
+                    if let m = self.group.heaviestMemory {
+                        Text(memory(m)).monospacedDigit().frame(width: 36, alignment: .trailing)
+                    }
+                }
+                .font(.system(size: 8))
+                .foregroundStyle(.secondary)
+                .padding(.leading, 11)
+            }
+        }
+        .opacity(self.group.processes > 0 ? 1 : 0.4)
+    }
+    
+    private var line: some View {
         HStack(spacing: 5) {
             Circle().fill(self.color).frame(width: 6, height: 6)
             Text(self.group.name).font(.system(size: 11, weight: .medium)).lineLimit(1)
@@ -164,7 +188,6 @@ private struct GroupLine: View {
                 Text(memory(self.group.memory)).font(.system(size: 11).monospacedDigit()).foregroundStyle(.secondary).frame(width: 36, alignment: .trailing)
             }
         }
-        .opacity(self.group.processes > 0 ? 1 : 0.4)
     }
 }
 
@@ -291,26 +314,13 @@ private struct AgentsWidgetView: View {
     
     private func large(_ s: AgentsSnapshot) -> some View {
         let total = s.groups.reduce(0) { $0 + $1.cpu }
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: 6) {
             self.header(s)
             PressureRow(s: s)
-            GroupTrend(s: s).frame(height: 110)
-            VStack(alignment: .leading, spacing: 2) {
+            GroupTrend(s: s).frame(height: 72)
+            VStack(alignment: .leading, spacing: 1) {
                 ForEach(Array(s.groups.enumerated()), id: \.offset) { item in
-                    GroupLine(group: item.element, color: groupColor(item.offset, count: s.groups.count), total: total)
-                }
-            }
-            if !s.top.isEmpty {
-                Divider()
-                ForEach(Array(s.top.enumerated()), id: \.offset) { item in
-                    let p = item.element
-                    HStack(spacing: 6) {
-                        Text(p.name).font(.system(size: 10)).lineLimit(1)
-                        Text(p.group).font(.system(size: 9)).foregroundStyle(.secondary)
-                        Spacer(minLength: 2)
-                        Text(percent(p.cpu)).font(.system(size: 10).monospacedDigit())
-                        Text(memory(p.memory)).font(.system(size: 10).monospacedDigit()).foregroundStyle(.secondary).frame(width: 36, alignment: .trailing)
-                    }
+                    GroupLine(group: item.element, color: groupColor(item.offset, count: s.groups.count), total: total, showHeaviest: true)
                 }
             }
             Spacer(minLength: 0)

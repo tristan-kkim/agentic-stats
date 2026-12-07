@@ -15,14 +15,22 @@ public struct AgentsSnapshotGroup: Codable, Equatable {
     public var processes: Int
     public var instances: Int
     public var counted: Bool
+    // the process using the most CPU in this group (optional: older snapshots lack it)
+    public var heaviest: String?
+    public var heaviestCPU: Double?
+    public var heaviestMemory: UInt64?
     
-    public init(name: String, cpu: Double, memory: UInt64, processes: Int, instances: Int, counted: Bool) {
+    public init(name: String, cpu: Double, memory: UInt64, processes: Int, instances: Int, counted: Bool,
+                heaviest: String? = nil, heaviestCPU: Double? = nil, heaviestMemory: UInt64? = nil) {
         self.name = name
         self.cpu = cpu
         self.memory = memory
         self.processes = processes
         self.instances = instances
         self.counted = counted
+        self.heaviest = heaviest
+        self.heaviestCPU = heaviestCPU
+        self.heaviestMemory = heaviestMemory
     }
 }
 

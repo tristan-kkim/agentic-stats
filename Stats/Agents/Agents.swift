@@ -191,7 +191,10 @@ public class Agents: Module {
         snapshot.memoryLevel = levels.memory.rawValue
         snapshot.diskLevel = levels.disk.rawValue
         snapshot.groups = value.groups.map {
-            AgentsSnapshotGroup(name: $0.name, cpu: $0.cpu, memory: $0.memory, processes: $0.processes, instances: $0.instances, counted: $0.counted)
+            AgentsSnapshotGroup(
+                name: $0.name, cpu: $0.cpu, memory: $0.memory, processes: $0.processes, instances: $0.instances, counted: $0.counted,
+                heaviest: $0.heaviest, heaviestCPU: $0.heaviestCPU, heaviestMemory: $0.heaviestMemory
+            )
         }
         snapshot.top = value.top.prefix(3).map {
             AgentsSnapshotProcess(name: $0.name, group: $0.group, cpu: $0.cpu, memory: $0.memory)
