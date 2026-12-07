@@ -120,7 +120,7 @@ private struct PressureRow: View {
     var compact: Bool = false
     
     var body: some View {
-        HStack(spacing: self.compact ? 8 : 12) {
+        HStack(spacing: self.compact ? 6 : 12) {
             self.cell("CPU", percent(self.s.cpu), self.s.cpuLevel)
             self.cell("MEM", "\(self.s.pressure)%", self.s.memoryLevel)
             if !self.compact {
@@ -136,6 +136,7 @@ private struct PressureRow: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(caption).font(.system(size: 8, weight: .semibold)).foregroundStyle(.secondary)
             Text(value).font(.system(size: self.compact ? 15 : 17, weight: .semibold).monospacedDigit()).foregroundStyle(levelColor(level))
+                .lineLimit(1).minimumScaleFactor(0.6)
         }
     }
 }
