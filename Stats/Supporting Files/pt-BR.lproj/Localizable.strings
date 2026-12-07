@@ -584,3 +584,14 @@
 "Login to System Stats to see your devices" = "Faça login no System Stats para ver seus dispositivos"; // qwen3.8:27b
 "Monitor HTTP, ICMP and custom endpoints" = "Monitorar HTTP, ICMP e pontos de acesso personalizados"; // qwen3.8:27b
 "Monitor and control your Macs from anywhere. Sign in to your System Stats account to see all your devices and hosts in one place." = "Monitore e controle seus Macs de qualquer lugar. Entre na sua conta do System Stats para ver todos os seus dispositivos e hosts em um só lugar."; // qwen3.8:27b
+"CPU is a share of all cores. Groups follow the rules in agents.json." = "CPU is a share of all cores. Groups follow the rules in agents.json.";
+"Disk wait alert" = "Disk wait alert";
+"Inst · proc" = "Inst · proc";
+"Load average alert" = "Load average alert";
+"Open" = "Open";
+"Other" = "Other";
+"Process groups" = "Process groups";
+"Pulse widget" = "Pulse widget";
+"Reload" = "Reload";
+"Rules file" = "Rules file";
+"Alerts" = "Alerts";

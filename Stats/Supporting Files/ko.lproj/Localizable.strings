@@ -584,3 +584,14 @@
 "Login to System Stats to see your devices" = "System Stats에 로그인하여 기기를 확인하세요"; // qwen3.8:27b
 "Monitor HTTP, ICMP and custom endpoints" = "HTTP, ICMP 및 사용자 정의 엔드포인트 모니터링"; // qwen3.8:27b
 "Monitor and control your Macs from anywhere. Sign in to your System Stats account to see all your devices and hosts in one place." = "어디서나 Mac을 모니터링하고 제어하세요. System Stats 계정에 로그인하여 모든 기기와 호스트를 한 곳에서 확인하세요."; // qwen3.8:27b
+"CPU is a share of all cores. Groups follow the rules in agents.json." = "CPU는 전체 코어 대비 비율입니다. 그룹은 agents.json 규칙을 따릅니다.";
+"Disk wait alert" = "디스크 대기 경고";
+"Inst · proc" = "실행 · 프로세스";
+"Load average alert" = "부하 평균 경고";
+"Open" = "열기";
+"Other" = "기타";
+"Process groups" = "프로세스 그룹";
+"Pulse widget" = "펄스 위젯";
+"Reload" = "다시 읽기";
+"Rules file" = "규칙 파일";
+"Alerts" = "경고";
