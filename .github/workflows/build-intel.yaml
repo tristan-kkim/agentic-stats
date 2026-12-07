@@ -1,7 +1,8 @@
 name: build-intel
 
-# Unsigned Release build that contains x86_64 (universal x86_64 + arm64),
-# for installing on Intel Macs without Xcode.
+# Unsigned Release build of Agentic Stats (universal x86_64 + arm64),
+# for installing on Intel Macs without Xcode. The bundle inside the zip is
+# still Stats.app (PRODUCT_NAME); the visible name is Agentic Stats.
 
 on:
   push:
@@ -44,10 +45,10 @@ jobs:
           lipo -archs "$APP/Contents/MacOS/Stats" | grep -q x86_64
 
       - name: Zip app
-        run: ditto -c -k --sequesterRsrc --keepParent build/Build/Products/Release/Stats.app Stats.zip
+        run: ditto -c -k --sequesterRsrc --keepParent build/Build/Products/Release/Stats.app Agentic-Stats.zip
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Stats-intel-unsigned
-          path: Stats.zip
+          name: Agentic-Stats-intel-unsigned
+          path: Agentic-Stats.zip
           if-no-files-found: error
