@@ -107,17 +107,21 @@ extension AppDelegate {
     }
     
     // Agentic Stats runs on desktops whose screen session can restart, so the app
-    // registers itself as a login item once by default. Done once: if the user
-    // turns it off later in the settings, it stays off.
+    // registers itself as a login item once by default. Done once (after it
+    // succeeds): if the user turns it off later in the settings, it stays off.
     internal func enableLaunchAtLoginByDefault() {
         let key = "launchAtLoginDefaultApplied"
         guard !Store.shared.exist(key: key) else { return }
         if Store.shared.exist(key: "runAtLoginInitialized") {
             LaunchAtLogin.migrate()
         }
-        Store.shared.set(key: key, value: true)
         if !LaunchAtLogin.isEnabled {
             LaunchAtLogin.isEnabled = true
+        }
+        // mark it applied only once macOS accepted it, so a failed attempt
+        // (e.g. an unsigned build) is retried by the next build
+        if LaunchAtLogin.isEnabled {
+            Store.shared.set(key: key, value: true)
         }
         if #available(macOS 13, *) {
             info("launch at login by default: SMAppService.mainApp.status=\(SMAppService.mainApp.status.rawValue) enabled=\(LaunchAtLogin.isEnabled)")
