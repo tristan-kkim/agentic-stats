@@ -4,7 +4,8 @@
 //
 //  Agentic Stats: per-group CPU and memory (Claude, Codex, Orca, builds, VMs,
 //  browsers), instance counts, the heaviest processes and a 10 minute trend.
-//  Small: pressure + top groups. Medium: adds the full group table.
+//  Small: pressure, CPU trend and the 3 busiest agent groups.
+//  Medium: adds every group with its count, CPU and memory.
 //  Large: adds load/IO, the per-group trend chart and each group's heaviest process.
 //
 
@@ -146,6 +147,7 @@ private struct GroupLine: View {
     var showMemory: Bool = true
     var showCount: Bool = true
     var showHeaviest: Bool = false
+    var showBar: Bool = true
     
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -170,24 +172,30 @@ private struct GroupLine: View {
     private var line: some View {
         HStack(spacing: 5) {
             Circle().fill(self.color).frame(width: 6, height: 6)
-            Text(self.group.name).font(.system(size: 11, weight: .medium)).lineLimit(1)
+            Text(self.group.name).font(.system(size: 11, weight: .medium)).lineLimit(1).layoutPriority(1)
             if self.showCount {
                 Text(self.group.counted && self.group.instances > 0 ? "×\(self.group.instances)" : "\(self.group.processes)p")
-                    .font(.system(size: 9).monospacedDigit()).foregroundStyle(.secondary)
+                    .font(.system(size: 9).monospacedDigit()).foregroundStyle(.secondary).lineLimit(1).fixedSize()
             }
             Spacer(minLength: 2)
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color.secondary.opacity(0.2))
-                    Capsule().fill(self.color).frame(width: max(2, geo.size.width * min(1, self.total > 0 ? self.group.cpu / self.total : 0)))
-                }
+            if self.showBar {
+                self.bar
             }
-            .frame(width: 28, height: 4)
             Text(percent(self.group.cpu)).font(.system(size: 11).monospacedDigit()).frame(width: 32, alignment: .trailing)
             if self.showMemory {
                 Text(memory(self.group.memory)).font(.system(size: 11).monospacedDigit()).foregroundStyle(.secondary).frame(width: 36, alignment: .trailing)
             }
         }
+    }
+    
+    private var bar: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.secondary.opacity(0.2))
+                Capsule().fill(self.color).frame(width: max(2, geo.size.width * min(1, self.total > 0 ? self.group.cpu / self.total : 0)))
+            }
+        }
+        .frame(width: 28, height: 4)
     }
 }
 
@@ -267,8 +275,9 @@ private struct AgentsWidgetView: View {
         }
     }
     
+    // groups with processes, busiest first; "Other" (always last) is left out
     private func ranked(_ s: AgentsSnapshot) -> [(Int, AgentsSnapshotGroup)] {
-        s.groups.enumerated().filter { $0.element.processes > 0 }.sorted { $0.element.cpu > $1.element.cpu }.map { ($0.offset, $0.element) }
+        s.groups.enumerated().filter { $0.offset < s.groups.count - 1 && $0.element.processes > 0 }.sorted { $0.element.cpu > $1.element.cpu }.map { ($0.offset, $0.element) }
     }
     
     private func header(_ s: AgentsSnapshot) -> some View {
@@ -286,7 +295,7 @@ private struct AgentsWidgetView: View {
             PressureRow(s: s, compact: true)
             CPUSparkline(history: s.history).frame(height: 22)
             ForEach(self.ranked(s).prefix(3), id: \.0) { item in
-                GroupLine(group: item.1, color: groupColor(item.0, count: s.groups.count), total: total, showMemory: false)
+                GroupLine(group: item.1, color: groupColor(item.0, count: s.groups.count), total: total, showMemory: false, showBar: false)
             }
             Spacer(minLength: 0)
         }
@@ -302,10 +311,10 @@ private struct AgentsWidgetView: View {
                     Text("\(p.name) \(percent(p.cpu))").font(.system(size: 9)).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
-            .frame(width: 120)
+            .frame(width: 108)
             VStack(alignment: .leading, spacing: 2) {
                 ForEach(Array(s.groups.enumerated()), id: \.offset) { item in
-                    GroupLine(group: item.element, color: groupColor(item.offset, count: s.groups.count), total: total, showMemory: true, showCount: true)
+                    GroupLine(group: item.element, color: groupColor(item.offset, count: s.groups.count), total: total, showMemory: true, showCount: true, showBar: false)
                 }
                 Spacer(minLength: 0)
             }
