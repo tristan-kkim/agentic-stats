@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		017822E24D054FF685503E7C /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 9A9B25BD24F7DE2B00C3CCE6 /* Localizable.strings */; };
 		026DE5A81853C3D813D59F17 /* Agents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 709CBDA3BC9E67171AEF5DC6 /* Agents.swift */; };
+		0B976D5CB6D1B35493DBE8CF /* agents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F8889AE5FEBC9E71BF600D9 /* agents.swift */; };
 		298180F4EFCF8CA493C9D48B /* Pulse.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2EFE02CE27D330E199342D /* Pulse.swift */; };
 		2FDD537AF84DE76458E176E6 /* Agents.plist in Resources */ = {isa = PBXBuildFile; fileRef = 62B7A025D4A9F1C40D389B7E /* Agents.plist */; };
 		40F97D7C5D063879304902B2 /* AgentsPopup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 095D0B837A9930CC3FFAEE3D /* AgentsPopup.swift */; };
@@ -107,12 +108,14 @@
 		5EC1B2E52E2FEAFB007042A6 /* UnitedWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC1B2E42E2FEAFB007042A6 /* UnitedWidget.swift */; };
 		5EE5C0B93062FEA400E7DAB4 /* install.sh in Resources */ = {isa = PBXBuildFile; fileRef = 5EE5C0B83062FEA400E7DAB4 /* install.sh */; };
 		5EE8037F29C36BDD0063D37D /* portal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EE8037E29C36BDD0063D37D /* portal.swift */; };
+		70B8A1DF35F513EB0DC93E5A /* Kit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9A2846F72666A9CC00EC1F6D /* Kit.framework */; };
 		75D8486C88D0F01C7E117CF4 /* AgentsSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E1251706E80771C438C3C48 /* AgentsSettings.swift */; };
 		843D090B5AA6C6D86881BF26 /* AgentsReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 889DE94725C30A76EB46C344 /* AgentsReader.swift */; };
 		8B3025000000000000000001 /* Bluetooth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B3025000000000000000002 /* Bluetooth.swift */; };
 		8B3025000000000000000003 /* Bluetooth.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9A11AACF266FD77F000C1C05 /* Bluetooth.framework */; };
 		8B3679000000000000000001 /* Disk.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9AF9EE0224648751005D2270 /* Disk.framework */; };
 		8B3679000000000000000002 /* Disk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B3679000000000000000003 /* Disk.swift */; };
+		8B57E3C752202CEC42D2B7FE /* AgentsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17343623A4F0EC752696495D /* AgentsWidget.swift */; };
 		9A045EB72594F8D100ED58F2 /* Dashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A045EB62594F8D100ED58F2 /* Dashboard.swift */; };
 		9A11AAD6266FD77F000C1C05 /* Bluetooth.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9A11AACF266FD77F000C1C05 /* Bluetooth.framework */; };
 		9A11AAD7266FD77F000C1C05 /* Bluetooth.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 9A11AACF266FD77F000C1C05 /* Bluetooth.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -548,6 +551,8 @@
 		0192A7ED2B017E190056F918 /* hi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = hi; path = hi.lproj/Localizable.strings; sourceTree = "<group>"; };
 		095D0B837A9930CC3FFAEE3D /* AgentsPopup.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AgentsPopup.swift; sourceTree = "<group>"; };
 		13BE56042D0E6963001C58EC /* en-AU */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en-AU"; path = "en-AU.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		17343623A4F0EC752696495D /* AgentsWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AgentsWidget.swift; sourceTree = "<group>"; };
+		1F8889AE5FEBC9E71BF600D9 /* agents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = agents.swift; sourceTree = "<group>"; };
 		2658929724FC0F3B00FB3B6A /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		29AA17CA2926879000709C01 /* fa */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fa; path = fa.lproj/Localizable.strings; sourceTree = "<group>"; };
 		30370F8F253DCBC0006404D8 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
@@ -825,6 +830,7 @@
 				5C0A9CB42C46839500EE6A89 /* Disk.framework in Frameworks */,
 				5C0A9CA52C46838300EE6A89 /* CPU.framework in Frameworks */,
 				5C0A9CAF2C46838F00EE6A89 /* RAM.framework in Frameworks */,
+				70B8A1DF35F513EB0DC93E5A /* Kit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1025,6 +1031,7 @@
 				5C3068752C3351D800B05EFA /* Supporting Files */,
 				5CE7E7A32C318C33006BC92C /* widgets.swift */,
 				5EC1B2E42E2FEAFB007042A6 /* UnitedWidget.swift */,
+				17343623A4F0EC752696495D /* AgentsWidget.swift */,
 			);
 			path = Widgets;
 			sourceTree = "<group>";
@@ -1132,6 +1139,7 @@
 				9A28481D2666AB3600EC1F6D /* helpers.swift */,
 				9A28481C2666AB3500EC1F6D /* types.swift */,
 				5C621D812B4770D6004ED7AF /* process.swift */,
+				1F8889AE5FEBC9E71BF600D9 /* agents.swift */,
 			);
 			path = Kit;
 			sourceTree = "<group>";
@@ -2245,6 +2253,7 @@
 			files = (
 				5EC1B2E52E2FEAFB007042A6 /* UnitedWidget.swift in Sources */,
 				5CE7E7A42C318C33006BC92C /* widgets.swift in Sources */,
+				8B57E3C752202CEC42D2B7FE /* AgentsWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2344,6 +2353,7 @@
 				9A2847682666AA2700EC1F6D /* Stack.swift in Sources */,
 				9AEBBE4D28D773430082A6A1 /* Dot.swift in Sources */,
 				298180F4EFCF8CA493C9D48B /* Pulse.swift in Sources */,
+				0B976D5CB6D1B35493DBE8CF /* agents.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
