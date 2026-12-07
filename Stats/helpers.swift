@@ -14,6 +14,8 @@ import Kit
 import UserNotifications
 
 extension AppDelegate {
+    static let upstreamUpdates: Bool = false
+    
     internal func parseArguments() {
         let args = CommandLine.arguments
         
@@ -173,6 +175,9 @@ extension AppDelegate {
     }
     
     internal func checkForNewVersion(silent: Bool = false) {
+        // This fork is installed from its own CI builds. The upstream updater would
+        // replace it with an exelban/stats release, so automatic checks are off.
+        guard AppDelegate.upstreamUpdates else { return }
         updater.check { result, error in
             if error != nil {
                 debug("error updater.check(): \(error!.localizedDescription)")

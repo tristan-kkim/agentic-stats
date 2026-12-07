@@ -65,6 +65,8 @@ public enum ModuleType: Int {
     
     case combined
     
+    case agents
+    
     public var stringValue: String {
         switch self {
         case .CPU: return "CPU"
@@ -78,6 +80,7 @@ public enum ModuleType: Int {
         case .clock: return "Clock"
         case .remote: return "Remote"
         case .combined: return ""
+        case .agents: return "Agents"
         }
     }
     
