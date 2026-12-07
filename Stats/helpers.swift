@@ -12,6 +12,7 @@
 import Cocoa
 import Kit
 import UserNotifications
+import ServiceManagement
 
 extension AppDelegate {
     static let upstreamUpdates: Bool = false
@@ -103,6 +104,26 @@ extension AppDelegate {
         }
         
         Store.shared.set(key: key, value: currentVersion)
+    }
+    
+    // Agentic Stats runs on desktops whose screen session can restart, so the app
+    // registers itself as a login item once by default. Done once: if the user
+    // turns it off later in the settings, it stays off.
+    internal func enableLaunchAtLoginByDefault() {
+        let key = "launchAtLoginDefaultApplied"
+        guard !Store.shared.exist(key: key) else { return }
+        if Store.shared.exist(key: "runAtLoginInitialized") {
+            LaunchAtLogin.migrate()
+        }
+        Store.shared.set(key: key, value: true)
+        if !LaunchAtLogin.isEnabled {
+            LaunchAtLogin.isEnabled = true
+        }
+        if #available(macOS 13, *) {
+            info("launch at login by default: SMAppService.mainApp.status=\(SMAppService.mainApp.status.rawValue) enabled=\(LaunchAtLogin.isEnabled)")
+        } else {
+            info("launch at login by default: enabled=\(LaunchAtLogin.isEnabled)")
+        }
     }
     
     internal func defaultValues() {
