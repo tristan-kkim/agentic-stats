@@ -28,6 +28,16 @@ jobs:
         with:
           fetch-depth: 0
 
+      # the Intel image defaults to an older Xcode whose SDK lacks APIs the
+      # code uses (e.g. vm_statistics64.swapped_count); pick the newest one
+      - name: Select newest Xcode
+        run: |
+          ls -d /Applications/Xcode_*.app
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+          xcrun --sdk macosx --show-sdk-version
+
       - name: Build (Release, x86_64 + arm64, Xcode signing off)
         run: |
           set -o pipefail
