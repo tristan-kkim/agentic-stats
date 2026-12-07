@@ -1,0 +1,53 @@
+name: build-intel
+
+# Unsigned Release build that contains x86_64 (universal x86_64 + arm64),
+# for installing on Intel Macs without Xcode.
+
+on:
+  push:
+    branches:
+      - ci/build-intel
+  workflow_dispatch:
+
+concurrency:
+  group: build-intel-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build (Release, unsigned, x86_64 + arm64)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -scheme Stats \
+            -destination 'generic/platform=macOS' \
+            -configuration Release \
+            -derivedDataPath build \
+            ARCHS="x86_64 arm64" \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Check architectures
+        run: |
+          APP=build/Build/Products/Release/Stats.app
+          lipo -archs "$APP/Contents/MacOS/Stats"
+          lipo -archs "$APP/Contents/MacOS/Stats" | grep -q x86_64
+
+      - name: Zip app
+        run: ditto -c -k --sequesterRsrc --keepParent build/Build/Products/Release/Stats.app Stats.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Stats-intel-unsigned
+          path: Stats.zip
+          if-no-files-found: error
