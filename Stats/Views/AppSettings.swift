@@ -342,6 +342,8 @@ class ApplicationSettings: NSStackView {
         updateButton.bezelStyle = .rounded
         updateButton.target = self
         updateButton.action = #selector(self.updateAction)
+        // the updater checks exelban/stats; installing that would replace this fork
+        updateButton.isHidden = !AppDelegate.upstreamUpdates
         
         container.addRow(with: [iconView])
         container.addRow(with: [statsName])
