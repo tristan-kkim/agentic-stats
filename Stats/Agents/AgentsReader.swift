@@ -379,7 +379,7 @@ internal class AgentsReader: Reader<Agents_t> {
             IORegistryEntryGetRegistryEntryID(driver, &id)
             guard let property = IORegistryEntryCreateCFProperty(driver, "Statistics" as CFString, kCFAllocatorDefault, 0),
                   let stats = property.takeRetainedValue() as? [String: Any] else { continue }
-                  
+            
             func number(_ key: String) -> UInt64 { (stats[key] as? NSNumber)?.uint64Value ?? 0 }
             let sample = DiskSample(
                 time: number("Total Time (Read)") &+ number("Total Time (Write)"),
