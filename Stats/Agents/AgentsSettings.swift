@@ -6,12 +6,16 @@
 import Cocoa
 import Kit
 
+internal extension Notification.Name {
+    // posted by any AgentsSettings instance (module page or overview) with userInfo["reload"] Bool
+    static let agentsSettingsChanged = Notification.Name("agentsSettingsChanged")
+}
+
 internal class AgentsSettings: NSStackView, Settings_v {
     public var setInterval: ((_ value: Int) -> Void) = {_ in }
-    public var reloadRules: (() -> Void) = {}
-    public var thresholdsChanged: (() -> Void) = {}
     
     private let title: String
+    private let embedded: Bool
     private var updateIntervalValue: Int = 3
     
     private static let intervals: [KeyValue_t] = [
@@ -33,8 +37,9 @@ internal class AgentsSettings: NSStackView, Settings_v {
         KeyValue_t(key: "200", value: "200 ms")
     ]
     
-    public init(_ module: ModuleType) {
+    public init(_ module: ModuleType, embedded: Bool = false) {
         self.title = module.stringValue
+        self.embedded = embedded
         super.init(frame: NSRect.zero)
         self.updateIntervalValue = Store.shared.int(key: "\(self.title)_updateInterval", defaultValue: self.updateIntervalValue)
         
@@ -50,16 +55,18 @@ internal class AgentsSettings: NSStackView, Settings_v {
     public func load(widgets: [widget_t]) {
         self.subviews.forEach { $0.removeFromSuperview() }
         
-        self.addArrangedSubview(PreferencesSection([
-            PreferencesRow(localizedString("Update interval"), component: self.selectView(
-                action: #selector(self.changeUpdateInterval),
-                items: AgentsSettings.intervals,
-                selected: "\(self.updateIntervalValue)"
-            ))
-        ]))
+        if !self.embedded {
+            self.addArrangedSubview(PreferencesSection([
+                PreferencesRow(localizedString("Update interval"), component: self.selectView(
+                    action: #selector(self.changeUpdateInterval),
+                    items: AgentsSettings.intervals,
+                    selected: "\(self.updateIntervalValue)"
+                ))
+            ]))
+        }
         
         let thresholds = AgentsThresholds.current
-        self.addArrangedSubview(PreferencesSection(title: localizedString("Alerts"), [
+        self.addArrangedSubview(PreferencesSection(title: localizedString("Agent alerts"), [
             PreferencesRow(localizedString("Load average alert"), component: self.selectView(
                 action: #selector(self.changeLoadFactor),
                 items: AgentsSettings.loadFactors,
@@ -80,7 +87,7 @@ internal class AgentsSettings: NSStackView, Settings_v {
         ])
         buttons.orientation = .horizontal
         buttons.spacing = 6
-        self.addArrangedSubview(PreferencesSection(title: localizedString("Process groups"), subtitle: path, [
+        self.addArrangedSubview(PreferencesSection(title: localizedString("Agent groups"), subtitle: path, [
             PreferencesRow(localizedString("Rules file"), component: buttons)
         ]))
     }
@@ -95,13 +102,13 @@ internal class AgentsSettings: NSStackView, Settings_v {
     @objc private func changeLoadFactor(_ sender: NSMenuItem) {
         guard let key = sender.representedObject as? String else { return }
         Store.shared.set(key: "\(self.title)_loadFactor", value: key)
-        self.thresholdsChanged()
+        NotificationCenter.default.post(name: .agentsSettingsChanged, object: nil, userInfo: ["reload": false])
     }
     
     @objc private func changeDiskLatency(_ sender: NSMenuItem) {
         guard let key = sender.representedObject as? String, let value = Int(key) else { return }
         Store.shared.set(key: "\(self.title)_diskLatency", value: value)
-        self.thresholdsChanged()
+        NotificationCenter.default.post(name: .agentsSettingsChanged, object: nil, userInfo: ["reload": false])
     }
     
     @objc private func openRules() {
@@ -112,11 +119,11 @@ internal class AgentsSettings: NSStackView, Settings_v {
     }
     
     @objc private func reload() {
-        self.reloadRules()
+        NotificationCenter.default.post(name: .agentsSettingsChanged, object: nil, userInfo: ["reload": true])
     }
     
     @objc private func resetRules() {
         AgentRules.writeDefaults()
-        self.reloadRules()
+        NotificationCenter.default.post(name: .agentsSettingsChanged, object: nil, userInfo: ["reload": true])
     }
 }

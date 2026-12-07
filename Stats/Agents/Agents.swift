@@ -77,6 +77,13 @@ public class Agents: Module {
     private var reader: AgentsReader? = nil
     private var latency: Double = 0
     
+    public override var overviewIntervals: [Int] { [2, 3, 5, 10] }
+    public override var defaultUpdateInterval: Int { 3 }
+    public override func applyUpdateInterval(_ value: Int) {
+        super.applyUpdateInterval(value)
+        self.reader?.setInterval(value)
+    }
+    
     public init() {
         self.popupView = AgentsPopup(.agents)
         self.settingsView = AgentsSettings(.agents)
@@ -96,19 +103,19 @@ public class Agents: Module {
         self.settingsView.setInterval = { [weak self] value in
             self?.reader?.setInterval(value)
         }
-        self.settingsView.reloadRules = { [weak self] in
-            self?.reader?.reloadRules()
-            DispatchQueue.global(qos: .utility).async {
-                self?.reader?.read()
-            }
-        }
-        self.settingsView.thresholdsChanged = { [weak self] in
-            DispatchQueue.global(qos: .utility).async {
-                self?.reader?.read()
-            }
-        }
+        NotificationCenter.default.addObserver(self, selector: #selector(self.settingsChanged), name: .agentsSettingsChanged, object: nil)
         
         self.setReaders([self.reader])
+    }
+    
+    @objc private func settingsChanged(_ notification: Notification) {
+        let reload = notification.userInfo?["reload"] as? Bool ?? false
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            if reload {
+                self?.reader?.reloadRules()
+            }
+            self?.reader?.read()
+        }
     }
     
     private func callback(_ raw: Agents_t?) {

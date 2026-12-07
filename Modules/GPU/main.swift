@@ -123,6 +123,13 @@ public class GPU: Module {
         Store.shared.string(key: "\(self.name)_textWidgetValue", defaultValue: "$usage - $fps")
     }
     
+    public override var overviewIntervals: [Int] { [1, 2, 3, 5, 10] }
+    public override var defaultUpdateInterval: Int { 2 }
+    public override func applyUpdateInterval(_ value: Int) {
+        super.applyUpdateInterval(value)
+        self.settingsView.setInterval(value)
+    }
+    
     public init() {
         self.popupView = Popup(.GPU)
         self.settingsView = Settings(.GPU)
