@@ -594,4 +594,6 @@
 "Pulse widget" = "펄스 위젯";
 "Reload" = "다시 읽기";
 "Rules file" = "규칙 파일";
-"Alerts" = "경고";
+"Agent alerts" = "에이전트 경고";
+"Agent groups" = "에이전트 그룹";
+"General" = "일반";

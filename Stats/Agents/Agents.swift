@@ -77,6 +77,23 @@ public class Agents: Module {
     private var reader: AgentsReader? = nil
     private var latency: Double = 0
     
+    // trend for the macOS widget: one point every 15 s, last 10 minutes
+    private var history: [AgentsSnapshotPoint] = []
+    private var historyGroups: [String] = []
+    private static let historyStep: TimeInterval = 15
+    private static let historyLength: Int = 40
+    
+    private var systemWidgetsUpdatesState: Bool {
+        self.userDefaults?.bool(forKey: "systemWidgetsUpdates_state") ?? false
+    }
+    
+    public override var overviewIntervals: [Int] { [2, 3, 5, 10] }
+    public override var defaultUpdateInterval: Int { 3 }
+    public override func applyUpdateInterval(_ value: Int) {
+        super.applyUpdateInterval(value)
+        self.reader?.setInterval(value)
+    }
+    
     public init() {
         self.popupView = AgentsPopup(.agents)
         self.settingsView = AgentsSettings(.agents)
@@ -96,19 +113,19 @@ public class Agents: Module {
         self.settingsView.setInterval = { [weak self] value in
             self?.reader?.setInterval(value)
         }
-        self.settingsView.reloadRules = { [weak self] in
-            self?.reader?.reloadRules()
-            DispatchQueue.global(qos: .utility).async {
-                self?.reader?.read()
-            }
-        }
-        self.settingsView.thresholdsChanged = { [weak self] in
-            DispatchQueue.global(qos: .utility).async {
-                self?.reader?.read()
-            }
-        }
+        NotificationCenter.default.addObserver(self, selector: #selector(self.settingsChanged), name: .agentsSettingsChanged, object: nil)
         
         self.setReaders([self.reader])
+    }
+    
+    @objc private func settingsChanged(_ notification: Notification) {
+        let reload = notification.userInfo?["reload"] as? Bool ?? false
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            if reload {
+                self?.reader?.reloadRules()
+            }
+            self?.reader?.read()
+        }
     }
     
     private func callback(_ raw: Agents_t?) {
@@ -135,5 +152,55 @@ public class Agents: Module {
             default: break
             }
         }
+        
+        self.updateWidgetSnapshot(value, levels: levels)
+    }
+    
+    private func updateWidgetSnapshot(_ value: Agents_t, levels: AgentsLevels) {
+        let now = Date()
+        let names = value.groups.map { $0.name }
+        if names != self.historyGroups {
+            self.history = []
+            self.historyGroups = names
+        }
+        if let last = self.history.last, now.timeIntervalSince(last.time) < Agents.historyStep {
+            // keep the slot, but track the peak so short spikes stay visible
+            let i = self.history.count - 1
+            self.history[i].cpu = max(self.history[i].cpu, value.cpu)
+            self.history[i].pressure = max(self.history[i].pressure, value.pressure)
+            self.history[i].groups = zip(self.history[i].groups, value.groups).map { max($0, $1.cpu) }
+        } else {
+            self.history.append(AgentsSnapshotPoint(time: now, cpu: value.cpu, pressure: value.pressure, groups: value.groups.map { $0.cpu }))
+            if self.history.count > Agents.historyLength {
+                self.history.removeFirst(self.history.count - Agents.historyLength)
+            }
+        }
+        
+        guard self.systemWidgetsUpdatesState else { return }
+        
+        var snapshot = AgentsSnapshot()
+        snapshot.time = now
+        snapshot.cpu = value.cpu
+        snapshot.load = value.load.first ?? 0
+        snapshot.cores = value.cores
+        snapshot.pressure = value.pressure
+        snapshot.swapUsed = value.swapUsed
+        snapshot.diskLatency = self.latency
+        snapshot.agentInstances = value.agentInstances
+        snapshot.cpuLevel = levels.cpu.rawValue
+        snapshot.memoryLevel = levels.memory.rawValue
+        snapshot.diskLevel = levels.disk.rawValue
+        snapshot.groups = value.groups.map {
+            AgentsSnapshotGroup(
+                name: $0.name, cpu: $0.cpu, memory: $0.memory, processes: $0.processes, instances: $0.instances, counted: $0.counted,
+                heaviest: $0.heaviest, heaviestCPU: $0.heaviestCPU, heaviestMemory: $0.heaviestMemory
+            )
+        }
+        snapshot.top = value.top.prefix(3).map {
+            AgentsSnapshotProcess(name: $0.name, group: $0.group, cpu: $0.cpu, memory: $0.memory)
+        }
+        snapshot.history = self.history
+        
+        SystemWidgetUpdates.shared.update(snapshot, key: AgentsSnapshot.key, kinds: [AgentsSnapshot.kind], defaults: self.userDefaults)
     }
 }

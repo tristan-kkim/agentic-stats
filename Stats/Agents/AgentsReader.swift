@@ -20,6 +20,9 @@ public struct AgentGroup_t: Codable, Equatable {
     public var instances: Int = 0
     public var counted: Bool = false // the group has `count` patterns
     public var agent: Bool = false
+    public var heaviest: String? = nil // process with the most CPU in this group
+    public var heaviestCPU: Double = 0
+    public var heaviestMemory: UInt64 = 0
 }
 
 public struct AgentProcess_t: Codable, Equatable {
@@ -238,6 +241,11 @@ internal class AgentsReader: Reader<Agents_t> {
                 groups[g].cpu += p.cpu
                 groups[g].memory += p.memory
                 groups[g].processes += 1
+                if groups[g].heaviest == nil || p.cpu > groups[g].heaviestCPU {
+                    groups[g].heaviest = p.name
+                    groups[g].heaviestCPU = p.cpu
+                    groups[g].heaviestMemory = p.memory
+                }
                 // count an instance unless its parent is an instance of the same group
                 if p.own == g, matcher.isInstance(p.lower, group: g) {
                     let parentIsInstance = procs[p.ppid].map { $0.own == g && matcher.isInstance($0.lower, group: g) } ?? false
@@ -249,6 +257,11 @@ internal class AgentsReader: Reader<Agents_t> {
                 other.cpu += p.cpu
                 other.memory += p.memory
                 other.processes += 1
+                if other.heaviest == nil || p.cpu > other.heaviestCPU {
+                    other.heaviest = p.name
+                    other.heaviestCPU = p.cpu
+                    other.heaviestMemory = p.memory
+                }
             }
             if p.cpu >= 0.005 {
                 top.append(AgentProcess_t(pid: p.pid, name: p.name, group: g.map { rules[$0].name } ?? other.name, cpu: p.cpu, memory: p.memory))

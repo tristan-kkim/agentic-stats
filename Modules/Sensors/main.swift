@@ -25,6 +25,13 @@ public class Sensors: Module {
     
     private var selectedSensor: String
     
+    public override var overviewIntervals: [Int] { [1, 2, 3, 5, 10] }
+    public override var defaultUpdateInterval: Int { 3 }
+    public override func applyUpdateInterval(_ value: Int) {
+        super.applyUpdateInterval(value)
+        self.settingsView.setInterval(value)
+    }
+    
     public init() {
         self.settingsView = Settings(.sensors)
         self.popupView = Popup()

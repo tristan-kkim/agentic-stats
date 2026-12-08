@@ -5,7 +5,7 @@ A fork of [exelban/stats](https://github.com/exelban/stats) tuned for desktops t
 - **Agents module**: groups processes into Claude, Codex, Orca, Node/Build, VM and Browser and shows CPU, memory and running instances per group. Rules live in `~/Library/Application Support/Stats/agents.json`.
 - **Compact menu bar**: `CPU · MEM · AG` (memory pressure, agent sessions); an `IO` cell appears only while the disk is slow. Values turn orange/red when the load average exceeds 2× cores, swap is in use, or disk wait is long.
 - **Lighter defaults**: Battery, Bluetooth, Clock and Remote modules removed; 2 s default update interval; process data read with `proc_pid_rusage` instead of spawning `ps`/`top`.
-- **No upstream auto-update**: builds come from this repository's `build-intel` workflow (unsigned, x86_64 + arm64).
+- **No upstream auto-update**: builds come from this repository's `build-intel` workflow (ad-hoc signed, x86_64 + arm64). Launch at login is on by default.
 
 The bundle identifier stays `eu.exelban.Stats`, so existing settings carry over.
 Everything below is the upstream README. Original work © Serhiy Mytrovtsiy, MIT License (see [LICENSE](LICENSE)).

@@ -102,6 +102,13 @@ public class RAM: Module {
         self.userDefaults?.bool(forKey: "systemWidgetsUpdates_state") ?? false
     }
     
+    public override var overviewIntervals: [Int] { [1, 2, 3, 5, 10] }
+    public override var defaultUpdateInterval: Int { 2 }
+    public override func applyUpdateInterval(_ value: Int) {
+        super.applyUpdateInterval(value)
+        self.settingsView.setInterval(value)
+    }
+    
     public init() {
         self.settingsView = Settings(.RAM)
         self.popupView = Popup(.RAM)

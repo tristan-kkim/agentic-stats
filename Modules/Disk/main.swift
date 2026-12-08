@@ -234,6 +234,13 @@ public class Disk: Module {
         SColor.fromString(Store.shared.string(key: "\(self.name)_mainColor", defaultValue: SColor.secondBlue.key)).additional as! NSColor
     }
     
+    public override var overviewIntervals: [Int] { [5, 10, 30, 60] }
+    public override var defaultUpdateInterval: Int { 10 }
+    public override func applyUpdateInterval(_ value: Int) {
+        super.applyUpdateInterval(value)
+        self.settingsView.setInterval(value)
+    }
+    
     public init() {
         super.init(
             moduleType: .disk,

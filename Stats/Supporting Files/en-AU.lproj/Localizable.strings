@@ -594,4 +594,6 @@
 "Pulse widget" = "Pulse widget";
 "Reload" = "Reload";
 "Rules file" = "Rules file";
-"Alerts" = "Alerts";
+"Agent alerts" = "Agent alerts";
+"Agent groups" = "Agent groups";
+"General" = "General";
