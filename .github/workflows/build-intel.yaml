@@ -1,7 +1,12 @@
 name: build-intel
 
-# Unsigned Release build that contains x86_64 (universal x86_64 + arm64),
-# for installing on Intel Macs without Xcode.
+# Release build of Agentic Stats (universal x86_64 + arm64), ad-hoc signed,
+# for installing on Intel Macs without Xcode. Xcode signing is off (no team
+# certificate on the runner); .github/scripts/adhoc-sign.sh then signs every
+# component with "-" and its entitlements. A bundle with no signature at all
+# cannot register its login item (SMAppService: Operation not permitted) and
+# its widget extension is never loaded. The bundle inside the zip is still
+# Stats.app (PRODUCT_NAME); the visible name is Agentic Stats.
 
 on:
   push:
@@ -22,7 +27,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Build (Release, unsigned, x86_64 + arm64)
+      - name: Build (Release, x86_64 + arm64, Xcode signing off)
         run: |
           set -o pipefail
           xcodebuild \
@@ -43,11 +48,14 @@ jobs:
           lipo -archs "$APP/Contents/MacOS/Stats"
           lipo -archs "$APP/Contents/MacOS/Stats" | grep -q x86_64
 
+      - name: Ad-hoc sign
+        run: .github/scripts/adhoc-sign.sh build/Build/Products/Release/Stats.app .
+
       - name: Zip app
-        run: ditto -c -k --sequesterRsrc --keepParent build/Build/Products/Release/Stats.app Stats.zip
+        run: ditto -c -k --sequesterRsrc --keepParent build/Build/Products/Release/Stats.app Agentic-Stats.zip
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Stats-intel-unsigned
-          path: Stats.zip
+          name: Agentic-Stats-intel-adhoc
+          path: Agentic-Stats.zip
           if-no-files-found: error

@@ -15,25 +15,20 @@ import CPU
 import RAM
 import Disk
 import Net
-import Battery
 import Sensors
 import GPU
-import Bluetooth
-import Clock
-import Remote
 
 let updater = Updater(github: "exelban/stats", url: "https://api.mac-stats.com/release/latest")
+// Fork build for agent-heavy desktops: Battery, Bluetooth, Clock and Remote are
+// not instantiated (their frameworks stay in the project to keep upstream merges simple).
 var modules: [Module] = [
+    Agents(),
     CPU(),
     GPU(),
     RAM(),
     Disk(),
     Sensors(),
-    Network(),
-    Battery(),
-    Bluetooth(),
-    Clock(),
-    Remote()
+    Network()
 ]
 
 @main
@@ -76,6 +71,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         self.parseArguments()
         self.parseVersion()
         SMCHelper.shared.checkForUpdate()
+        self.enableLaunchAtLoginByDefault()
         self.setup {
             modules.reversed().forEach{ $0.mount() }
             self.modulesMounted = true

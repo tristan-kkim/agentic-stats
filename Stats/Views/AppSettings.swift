@@ -13,6 +13,12 @@ import Cocoa
 import Kit
 
 class ApplicationSettings: NSStackView {
+    // upstream sections (combined modules, System Stats remote, stress tests, update
+    // checks) are hidden in this fork; flip to bring them back
+    static let fullSettings: Bool = false
+    
+    private let modulesOverview = ModulesOverview()
+    
     private var updateIntervalValue: String {
         Store.shared.string(key: "update-interval", defaultValue: AppUpdateInterval.silent.rawValue)
     }
@@ -112,8 +118,14 @@ class ApplicationSettings: NSStackView {
             state: LaunchAtLogin.isEnabled
         )
         
-        scrollView.stackView.addArrangedSubview(PreferencesSection([
-            PreferencesRow(localizedString("Check for updates"), component: self.updateSelector!),
+        // Agentic Stats: one screen with module switches and intervals, agent alerts
+        // and group rules, then the few general options that matter on this setup.
+        scrollView.stackView.addArrangedSubview(self.modulesOverview.section)
+        let agentsSettings = AgentsSettings(.agents, embedded: true)
+        agentsSettings.load(widgets: [])
+        scrollView.stackView.addArrangedSubview(agentsSettings)
+        
+        scrollView.stackView.addArrangedSubview(PreferencesSection(title: localizedString("General"), [
             PreferencesRow(localizedString("Temperature"), component: self.selectView(
                 action: #selector(self.toggleTemperatureUnits),
                 items: TemperatureUnits,
@@ -168,7 +180,9 @@ class ApplicationSettings: NSStackView {
                 modifierKeys: [58, 60]
             ))
         ])
-        scrollView.stackView.addArrangedSubview(self.combinedModulesView!)
+        if ApplicationSettings.fullSettings {
+            scrollView.stackView.addArrangedSubview(self.combinedModulesView!)
+        }
         self.updateCombinedModulesSettings()
         
         self.remoteControlBtn = self.switchView(
@@ -196,7 +210,9 @@ class ApplicationSettings: NSStackView {
             PreferencesRow(component: self.buttonView(#selector(self.logoutFromRemote), text: localizedString("Sign out"))),
             PreferencesRow(component: self.buttonView(#selector(self.deregisterFromRemote), text: localizedString("Deregister")))
         ])
-        scrollView.stackView.addArrangedSubview(self.remoteView!)
+        if ApplicationSettings.fullSettings {
+            scrollView.stackView.addArrangedSubview(self.remoteView!)
+        }
         for row in 1...8 {
             self.remoteView?.setRowVisibility(row, newState: false)
         }
@@ -252,7 +268,9 @@ class ApplicationSettings: NSStackView {
         }
         
         #if arch(arm64)
-        scrollView.stackView.addArrangedSubview(PreferencesSection(title: localizedString("Stress tests"), tests))
+        if ApplicationSettings.fullSettings {
+            scrollView.stackView.addArrangedSubview(PreferencesSection(title: localizedString("Stress tests"), tests))
+        }
         #endif
         
         NotificationCenter.default.addObserver(self, selector: #selector(self.toggleUninstallHelperButton), name: .fanHelperState, object: nil)
@@ -269,6 +287,7 @@ class ApplicationSettings: NSStackView {
     }
     
     internal func viewWillAppear() {
+        self.modulesOverview.refresh()
         self.startAtLoginBtn?.state = LaunchAtLogin.isEnabled ? .on : .off
         self.remoteControlBtn?.state = SystemStats.shared.control ? .on : .off
         
@@ -305,7 +324,7 @@ class ApplicationSettings: NSStackView {
         let statsName: NSTextField = TextView(frame: NSRect(x: 0, y: 0, width: view.frame.width, height: 22))
         statsName.alignment = .center
         statsName.font = NSFont.systemFont(ofSize: 20, weight: .regular)
-        statsName.stringValue = "Stats"
+        statsName.stringValue = "Agentic Stats"
         statsName.isSelectable = true
         
         let versionNumber = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as! String
@@ -327,11 +346,17 @@ class ApplicationSettings: NSStackView {
         container.addRow(with: [iconView])
         container.addRow(with: [statsName])
         container.addRow(with: [statsVersion])
-        container.addRow(with: [updateButton])
+        // the updater checks exelban/stats; installing that would replace this fork.
+        // NSGridView shows hidden cell views, so the row is left out instead.
+        if AppDelegate.upstreamUpdates {
+            container.addRow(with: [updateButton])
+        }
         
         container.row(at: 1).height = 22
         container.row(at: 2).height = 20
-        container.row(at: 3).height = 30
+        if AppDelegate.upstreamUpdates {
+            container.row(at: 3).height = 30
+        }
         
         view.addArrangedSubview(container)
         
@@ -824,5 +849,90 @@ private class ModulePreview: NSStackView {
     
     override func mouseExited(with: NSEvent) {
         NSCursor.arrow.set()
+    }
+}
+
+/// Module switches with their main update interval, in one section.
+private class ModulesOverview: NSObject {
+    private var switches: [String: NSSwitch] = [:]
+    private var selectors: [String: NSPopUpButton] = [:]
+    
+    lazy var section: PreferencesSection = {
+        var rows: [PreferencesRow] = []
+        for module in modules where module.available {
+            let name = module.config.name
+            let controls = NSStackView()
+            controls.orientation = .horizontal
+            controls.spacing = 8
+            
+            if !module.overviewIntervals.isEmpty {
+                let select = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 80, height: 26))
+                select.target = self
+                select.action = #selector(self.changeInterval)
+                select.identifier = NSUserInterfaceItemIdentifier(name)
+                select.controlSize = .small
+                for value in module.overviewIntervals {
+                    let item = NSMenuItem(title: "\(value) sec", action: nil, keyEquivalent: "")
+                    item.representedObject = value
+                    select.menu?.addItem(item)
+                }
+                controls.addArrangedSubview(select)
+                self.selectors[name] = select
+            }
+            
+            let toggle = NSSwitch()
+            toggle.controlSize = .mini
+            toggle.target = self
+            toggle.action = #selector(self.toggleModule)
+            toggle.identifier = NSUserInterfaceItemIdentifier(name)
+            controls.addArrangedSubview(toggle)
+            self.switches[name] = toggle
+            
+            rows.append(PreferencesRow(localizedString(name), component: controls))
+        }
+        let section = PreferencesSection(title: localizedString("Modules"), rows)
+        self.refresh()
+        return section
+    }()
+    
+    override init() {
+        super.init()
+        NotificationCenter.default.addObserver(self, selector: #selector(self.externalToggle), name: .toggleModule, object: nil)
+    }
+    
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+    
+    func refresh() {
+        for module in modules where module.available {
+            let name = module.config.name
+            self.switches[name]?.state = module.enabled ? .on : .off
+            if let select = self.selectors[name] {
+                let current = module.updateInterval
+                if let item = select.menu?.items.first(where: { ($0.representedObject as? Int) == current }) {
+                    select.select(item)
+                }
+            }
+        }
+    }
+    
+    @objc private func toggleModule(_ sender: NSSwitch) {
+        guard let name = sender.identifier?.rawValue else { return }
+        NotificationCenter.default.post(name: .toggleModule, object: nil, userInfo: ["module": name, "state": sender.state == .on])
+    }
+    
+    @objc private func externalToggle(_ notification: Notification) {
+        guard let name = notification.userInfo?["module"] as? String, let state = notification.userInfo?["state"] as? Bool else { return }
+        DispatchQueue.main.async {
+            self.switches[name]?.state = state ? .on : .off
+        }
+    }
+    
+    @objc private func changeInterval(_ sender: NSPopUpButton) {
+        guard let name = sender.identifier?.rawValue,
+              let value = sender.selectedItem?.representedObject as? Int,
+              let module = modules.first(where: { $0.config.name == name }) else { return }
+        module.applyUpdateInterval(value)
     }
 }

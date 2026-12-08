@@ -124,11 +124,12 @@ open class Module {
         settings: Settings_v? = nil,
         portal: Portal_p? = nil,
         notifications: NotificationsWrapper? = nil,
-        preview: PreviewWrapper? = nil
+        preview: PreviewWrapper? = nil,
+        configName: String = "config"
     ) {
         self.moduleType = moduleType
         self.portal = portal
-        self.config = module_c(in: Bundle(for: type(of: self)).path(forResource: "config", ofType: "plist")!)
+        self.config = module_c(in: Bundle(for: type(of: self)).path(forResource: configName, ofType: "plist")!)
         
         self.log = NextLog.shared.copy(category: self.config.name)
         self.settingsView = settings
@@ -216,6 +217,17 @@ open class Module {
     
     // function to call before module terminate
     open func willTerminate() {}
+    
+    // update intervals offered in the overview settings; empty hides the selector
+    open var overviewIntervals: [Int] { [] }
+    open var defaultUpdateInterval: Int { 2 }
+    public var updateInterval: Int {
+        Store.shared.int(key: "\(self.config.name)_updateInterval", defaultValue: self.defaultUpdateInterval)
+    }
+    // store the main update interval and apply it to the module readers
+    open func applyUpdateInterval(_ value: Int) {
+        Store.shared.set(key: "\(self.config.name)_updateInterval", value: value)
+    }
     
     // set module state to enabled
     public func enable() {

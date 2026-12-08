@@ -54,7 +54,7 @@ open class Reader<T: Codable>: NSObject, ReaderInternal_p {
     }
     
     public var interval: Double? = nil
-    public var defaultInterval: Int = 1
+    public var defaultInterval: Int = 2
     public var popup: Bool = false
     public var preview: Bool = false
     public var sleep: Bool = false

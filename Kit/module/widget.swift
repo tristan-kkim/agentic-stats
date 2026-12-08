@@ -28,6 +28,7 @@ public enum widget_t: String {
     case state = "state"
     case text = "text"
     case icon = "icon"
+    case pulse = "pulse"
     
     public func new(module: String, config: NSDictionary, defaultWidget: widget_t, icon: NSImage? = nil) -> SWidget? {
         guard let widgetConfig: NSDictionary = config[self.rawValue] as? NSDictionary else { return nil }
@@ -69,6 +70,8 @@ public enum widget_t: String {
             return TextWidget(title: module, preview: preview)
         case .icon:
             return IconWidget(title: module, config: widgetConfig, icon: icon, preview: preview)
+        case .pulse:
+            return PulseWidget(title: module, preview: preview)
         default: return nil
         }
     }
@@ -136,6 +139,7 @@ public enum widget_t: String {
         case .state: return localizedString("State widget")
         case .text: return localizedString("Text widget")
         case .icon: return localizedString("Icon widget")
+        case .pulse: return localizedString("Pulse widget")
         default: return ""
         }
     }
